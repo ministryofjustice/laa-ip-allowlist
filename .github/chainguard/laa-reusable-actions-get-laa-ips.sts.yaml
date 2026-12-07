@@ -1,0 +1,5 @@
+issuer: https://token.actions.githubusercontent.com
+subject_pattern: "repo:ministryofjustice(@2203574)?/.*"
+
+permissions:
+  contents: read
