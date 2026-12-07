@@ -118,6 +118,29 @@ nginx.ingress.kubernetes.io/whitelist-source-range: "51.149.249.0/29,194.33.249.
 
 ---
 
+### Reading this repository from shared workflows (Octo STS)
+
+Shared pipelines, such as the `get-laa-ips` action in
+[`laa-reusable-github-actions`](https://github.com/ministryofjustice/laa-reusable-github-actions), read this repository
+with a short-lived, read-only token from [Octo STS](https://github.com/octo-sts/app). This keeps them working whatever
+the repository's visibility.
+
+The trust policy is `.github/chainguard/laa-reusable-actions-get-laa-ips.sts.yaml`. It issues `contents: read` tokens to
+GitHub Actions workflows in any `ministryofjustice` repository. It has no `job_workflow_ref` restriction because
+`get-laa-ips` is a composite action, so that claim names the caller's workflow rather than the shared action.
+
+The calling job needs `id-token: write`:
+
+```yaml
+- uses: octo-sts/action@f603d3be9d8dd9871a265776e625a27b00effe05 # v1.1.1
+  id: octo_sts
+  with:
+    scope: ministryofjustice/laa-ip-allowlist
+    identity: laa-reusable-actions-get-laa-ips
+```
+
+---
+
 ## Maintenance
 
 This list is maintained by the **LAA SRE Team**. If you need a new IP range added, have a query about an existing entry, or spot something that looks wrong, please reach out on the Slack channel **#ask-laa-sre**.
